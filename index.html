@@ -3182,80 +3182,141 @@ function zjRender() {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
 })();
+
 </script>
 <script>
-(function() {
-  var STAT_DATA = {
-    '壓制': { short: '輸出首選｜堆至2000', full: '👑 畢業必留｜對壓制低於己方者增傷（堆至約 2000 效益最高）｜最優：全輸出（蘭博/老喬/雷教授）' },
-    '威懾': { short: '主坦核心減傷', full: '👑 畢業必留｜降低威懾低於己方者的傷害（前排核心減傷）｜最優：主坦（大熊/機械戰警）' },
-    '競技增傷': { short: 'PVP增傷｜輸出核心', full: '👑 畢業必留｜PVP 直接提升最終傷害｜最優：物/法輸出｜次優：秦璃' },
-    '競技減傷': { short: 'PVP減傷｜坦輔核心', full: '👑 畢業必留｜PVP 直接降低所受最終傷害｜最優：坦克、治療/控制輔助' },
-    '攻擊': { short: '物理輸出/加奶量', full: '👑 畢業必留｜提升基礎攻擊力｜最優：物理輸出（壓制達標後）｜次優：治療輔助（加奶量）' },
-    '技能強度': { short: '法系輸出首選', full: '👑 畢業必留｜提升技能倍率傷害｜最優：法系輸出（雷教授/老喬/秦璃）' },
-    '生命': { short: '坦輔撐血線必備', full: '👑 畢業必留｜提升最大生命值（獨立乘算）｜最優：輔助｜次優：前排坦克' },
-    '護甲增強': { short: '物防達2500即可', full: '👑 畢業必留｜按比例提升物防（面板達約 2500 即可）｜次優：坦克、控制輔助' },
-    '抗性增強': { short: '法抗達2500即可', full: '👑 畢業必留｜按比例提升法抗（面板達約 2500 即可）｜次優：坦克、控制輔助' },
-    '抗性穿透': { short: '秦璃例外必留', full: '⭐ 特化必留｜無視敵方法抗（一般角狗糧，但【秦璃】為最優核心詞條）' },
-    '高傷防禦': { short: '軟皮輔留1~2件', full: '⭐ 軟皮選留｜單次受巨額傷害時減傷｜次優：蜜雪兒、瑟琳娜（留 1～2 件防刺客秒殺）' },
-    '護甲穿透': { short: '過渡｜物攻暫用', full: '🔸 過渡詞條｜無視固定物甲（易被高雙防稀釋，物理輸出缺詞條時暫用）' },
-    '攻擊破除': { short: '過渡狗糧', full: '🔸 過渡狗糧｜僅降低敵方物理攻擊傷害，泛用性遠不如競技減傷' },
-    '技強破除': { short: '過渡狗糧', full: '🔸 過渡狗糧｜僅降低敵方技能強度傷害，泛用性遠不如競技減傷' },
-    '攻擊速度': { short: '過渡｜輔助回怒', full: '🔸 過渡詞條｜提升普攻頻率（後期易受控場限制，僅供輔助加速普攻回怒過渡）' },
-    '固傷增加': { short: '狗糧詞條', full: '🗑️ 狗糧詞條｜額外附加固定數值傷害，後期血量數千萬時佔比極低' },
-    '固傷減少': { short: '狗糧詞條', full: '🗑️ 狗糧詞條｜每次受擊減少固定數值傷害，後期減傷幅度微乎其微' },
-    '低傷增強': { short: '過渡｜殘血收割', full: '🔸 過渡詞條｜對殘血目標增傷（收割條件受限，輸出過渡暫用，次於競技增傷）' }
-  };
-
-  function enhanceAllStatSelects() {
-    var selects = document.querySelectorAll('select');
-    for (var i = 0; i < selects.length; i++) {
-      var sel = selects[i];
-      if (sel.dataset.statEnhanced) continue;
-
-      var matchedCount = 0;
-      for (var j = 0; j < sel.options.length; j++) {
-        var opt = sel.options[j];
-        var rawTxt = opt.text;
-        for (var key in STAT_DATA) {
-          if (rawTxt.indexOf(key) !== -1) {
-            matchedCount++;
-            if (rawTxt.indexOf('（') === -1) {
-              opt.text = rawTxt + '（' + STAT_DATA[key].short + '）';
-            }
-            break;
-          }
-        }
-      }
-      if (matchedCount === 0) continue;
-
-      sel.dataset.statEnhanced = '1';
-      var hintDiv = document.createElement('div');
-      hintDiv.style.cssText = 'display:none; width:100%; box-sizing:border-box; margin-top:6px; padding:6px 10px; border-radius:6px; background:#0b1120; border:1px solid #f59e0b; font-size:0.78rem; color:#fde68a; line-height:1.5;';
-      sel.insertAdjacentElement('afterend', hintDiv);
-
-      var updateHint = function(s, h) {
-        var txt = s.options[s.selectedIndex] ? s.options[s.selectedIndex].text : '';
-        var fullInfo = '';
-        for (var key in STAT_DATA) {
-          if (txt.indexOf(key) !== -1) { fullInfo = STAT_DATA[key].full; break; }
-        }
-        if (fullInfo) {
-          h.textContent = fullInfo;
-          h.style.display = 'block';
-        } else {
-          h.style.display = 'none';
-        }
-      };
-
-      sel.addEventListener('change', (function(s, h) {
-        return function() { updateHint(s, h); };
-      })(sel, hintDiv));
-      updateHint(sel, hintDiv);
-    }
+(function buildFullSupplyHeroGuide() {
+  var HERO_SUPPLY_DATA = [
+    { name: '🔫 蘭博', role: '物理主C', t0: '攻擊、護甲穿透、攻擊速度、競技增傷', t1: '壓制、威懾、低傷增強', note: '高頻普攻與連射物理核心，護甲穿透與攻速優先度最高；完全不吃技強與抗穿。' },
+    { name: '🦈 大嘴山姆', role: '前排主坦', t0: '生命、競技減傷、護甲增強、抗性增強', t1: '威懾、高傷防禦', note: '站最前排承傷，優先堆高生命上限與雙防減傷，確保能穩定開出大招回血控場。' },
+    { name: '⚡ 素璃', role: '法術群攻C', t0: '技能強度、抗性穿透、競技增傷、壓制', t1: '威懾、攻擊速度', note: '閃電鏈為純能量法術傷害，抗性穿透與技能強度是爆發關鍵，完全不吃護甲穿透。' },
+    { name: '🐉 自由鬥士', role: '物理爆發C', t0: '攻擊、護甲穿透、競技增傷、壓制', t1: '低傷增強、攻擊速度、威懾', note: '強力物理單體／收割核心，堆高攻擊、護甲穿透與競技增傷打穿敵方前排。' },
+    { name: '🌊 過江龍', role: 'S4核心主C', t0: '攻擊、技能強度、護甲穿透、競技增傷', t1: '壓制、威懾、攻擊速度', note: 'S4 雙修爆發核心，攻擊與技能強度皆有高倍率加成，搭配雙穿秒殺後排。' },
+    { name: '🧿 李追遠', role: '法術單體C', t0: '技能強度、抗性穿透、競技增傷、攻擊速度', t1: '壓制、威懾', note: '符紙連發依賴技能強度與攻速疊加輸出，PVP 必補抗性穿透打破前排法盾。' },
+    { name: '⚔️ 霧隱千代', role: '刺客切後C', t0: '攻擊、護甲穿透、競技增傷、壓制', t1: '低傷增強、攻擊速度', note: '專切敵方後排脆皮，低傷增強與壓制能讓她在開場爆發期直接帶走對方主C。' },
+    { name: '🔥 一龍', role: '戰士控場C', t0: '技能強度、生命、競技增傷、競技減傷', t1: '抗性穿透、威懾、護甲增強', note: '12/18 改版大招僅需 60 能量且自帶禁回能，半肉半輸出配裝（技強＋生命減傷）最穩。' },
+    { name: '👹 鐵腿紅魔', role: '法坦反傷盾', t0: '生命、競技減傷、抗性增強、護甲增強', t1: '高傷防禦、威懾', note: '12/18 新增覺醒魔免盾，堆高生命上限可大幅提升護盾厚度與能量減傷效果。' },
+    { name: '🧟 永生老喬', role: '不死前排坦', t0: '生命、競技減傷、護甲增強、抗性增強', t1: '高傷防禦、威懾', note: '回血與復活皆吃最大生命比例，高傷防禦可防止被敵方單體爆發一擊秒殺。' },
+    { name: '👑 北境大帝', role: '前排戰坦C', t0: '生命、攻擊、競技減傷、競技增傷', t1: '護甲增強、抗性增強、護甲穿透', note: '兼顧前排坦度與反擊輸出，血量與競技增減傷並重，越打越強。' },
+    { name: '🕵️ 探案雙子星', role: '雙體連動C', t0: '攻擊、技能強度、競技增傷、攻擊速度', t1: '護甲穿透、抗性穿透、壓制', note: '雙人連動高頻輸出，攻速與雙增傷收益極高。' },
+    { name: '🔧 機修羅莉', role: '後排射手C', t0: '攻擊、攻擊速度、護甲穿透、競技增傷', t1: '壓制、低傷增強', note: '標準後排物理輸出，攻速越快觸發被動與大招頻率越高。' },
+    { name: '🏹 戴安娜', role: '後排點殺C', t0: '攻擊、護甲穿透、攻擊速度、競技增傷', t1: '壓制、低傷增強', note: '擅長單體精準點殺，堆高攻擊與護甲穿透可快速瓦解敵方前排。' },
+    { name: '⛪ 神父歐瑪', role: '護盾治療輔', t0: '生命、競技減傷、護甲增強、抗性增強', t1: '攻擊（提升奶量）、高傷防禦', note: '輔助活著才能持續補血與上盾，生存減傷詞條優先於攻擊詞條。' },
+    { name: '🌸 米婭', role: '增益治療輔', t0: '生命、競技減傷、護甲增強、抗性增強', t1: '攻擊（提升奶量）、高傷防禦、威懾', note: '團隊核心增益與補血輔助，建議留 1~2 件高傷防禦防止被刺客秒殺。' },
+    { name: '💖 蜜雪兒', role: '群補增益輔', t0: '生命、競技減傷、護甲增強、抗性增強', t1: '攻擊（提升奶量）、高傷防禦、威懾', note: '主力群補與回能輔助，優先堆高生命與雙防減傷確保存活，次選攻擊提升治療量。' },
+    { name: '⚡ 雷教授', role: '法系群控C', t0: '技能強度、生命、競技減傷、威懾', t1: '抗性穿透、競技增傷、護甲增強', note: '兼顧控場命中（威懾）與生存能力，避免還沒放出關鍵麻痺控制就被秒殺。' },
+    { name: '🧙 巫師老侃', role: '法系輔助/控', t0: '生命、競技減傷、技能強度、威懾', t1: '護甲增強、抗性增強、高傷防禦', note: '功能型法系輔助，優先確保生存與控場命中（威懾），次選技能強度。' },
+    { name: '🧪 海森堡', role: '持續毒傷C', t0: '技能強度、抗性穿透、競技增傷、生命', t1: '壓制、競技減傷', note: '靠持續能量毒傷磨血，技能強度直接決定每跳毒傷上限，存活越久總傷越高。' },
+    { name: '🍶 微醺之龍', role: '前排閃避坦', t0: '生命、競技減傷、護甲增強、抗性增強', t1: '高傷防禦、威懾', note: '前排攪局型坦克，堆滿生命與雙防減傷最大化前排坦度。' },
+    { name: '💀 鬼火傑森', role: '法系爆發C', t0: '技能強度、抗性穿透、競技增傷、壓制', t1: '威懾、攻擊速度', note: '純能量輸出核心，優先堆技能強度與抗性穿透打出高額爆發。' },
+    { name: '🎖️ 不死州長', role: '前排續戰坦', t0: '生命、競技減傷、護甲增強、抗性增強', t1: '高傷防禦、攻擊', note: '主打高血量與殘血續戰，雙防減傷與高傷防禦能大幅延長站場時間。' },
+    { name: '🛡️ 李忠誠', role: '守護輔助坦', t0: '生命、競技減傷、護甲增強、抗性增強', t1: '高傷防禦、威懾', note: '保護後排型前排，全部資源優先堆疊生命與減傷屬性。' },
+    { name: '🗿 巨石綠魔', role: '純肉控制坦', t0: '生命、競技減傷、護甲增強、抗性增強', t1: '高傷防禦、威懾', note: '標準純肉盾，生命百分比與競技減傷收益最高。' },
+    { name: '🪚 機器屠夫', role: '前排戰坦C', t0: '生命、攻擊、競技減傷、競技增傷', t1: '護甲增強、抗性增強、護甲穿透', note: '前排近戰持續輸出與承傷核心，堆高生命與雙減傷站穩前線，並搭配攻擊詞條提升收割能力。' },
+    { name: '✝️ 修女瑟琳娜', role: '護盾治療輔', t0: '生命、競技減傷、護甲增強、抗性增強', t1: '攻擊（提升奶量）、高傷防禦、威懾', note: '群體治療與保護型輔助，優先堆高百分比生命與雙防減傷確保存活，次選攻擊提升治療量。' },
+    { name: '🥊 鐵肘老大', role: '前排戰士C', t0: '生命、攻擊、護甲穿透、競技減傷', t1: '競技增傷、護甲增強、抗性增強', note: '前排近戰輸出戰士，兼顧生命減傷坦度與攻擊護甲穿透，貼臉爆發力強。' }
+  ];
+  function el(tag, css, txt) {
+    var n = document.createElement(tag);
+    if (css) n.style.cssText = css;
+    if (txt !== undefined) n.textContent = txt;
+    return n;
   }
 
-  setInterval(enhanceAllStatSelects, 600);
-  enhanceAllStatSelects();
+  function mountGuide() {
+    // 1. 隱藏第一頁原本的舊版「補給系統合成規則」卡片
+    document.querySelectorAll('section').forEach(function(s) {
+      if (s.id !== 'fullSupplyHeroGuideSec' && s.textContent.indexOf('補給系統合成規則') !== -1 && s.textContent.indexOf('待選清單') === -1) {
+        s.style.display = 'none';
+      }
+    });
+
+    if (document.getElementById('fullSupplyHeroGuideSec')) return;
+
+    // 2. 精準定位第二頁的「1. 點選新增補給」區塊並插在它正上方
+    var anchorSec = null;
+    var secs = document.querySelectorAll('section');
+    for (var i = 0; i < secs.length; i++) {
+      var t = secs[i].textContent;
+      if (t.indexOf('點選新增補給') !== -1 || t.indexOf('待選清單') !== -1) {
+        anchorSec = secs[i];
+        break;
+      }
+    }
+    if (!anchorSec || !anchorSec.parentElement) return;
+
+    var sec = el('section', 'border:1.5px solid #38bdf8;background:#0f172a;border-radius:14px;padding:14px;margin-bottom:14px;color:#f8fafc;');
+    sec.id = 'fullSupplyHeroGuideSec';
+
+    var head = el('div', 'display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;');
+    head.appendChild(el('h2', 'margin:0;font-size:1.02rem;color:#38bdf8;', '📦 補給系統合成規則 ＆ 全28位黃卡畢業詞條速查'));
+
+    var toggleBtn = el('button', 'padding:5px 10px;border-radius:8px;border:1px solid #38bdf8;background:#1e293b;color:#38bdf8;font-size:0.82rem;font-weight:bold;cursor:pointer;flex-shrink:0;', '收合內容 ▲');
+    toggleBtn.type = 'button';
+    head.appendChild(toggleBtn);
+    sec.appendChild(head);
+
+    var wrap = el('div', 'margin-top:10px;padding-top:10px;border-top:1px solid #334155;font-size:0.84rem;line-height:1.6;');
+    sec.appendChild(wrap);
+
+    var ruleBox = el('div', 'padding:9px 11px;border-radius:9px;background:#1e293b;border-left:3px solid #fbbf24;margin-bottom:12px;color:#e2e8f0;');
+    ruleBox.appendChild(el('div', 'font-weight:bold;color:#fbbf24;margin-bottom:3px;', '🔄 合成公式與 6×6 排盤口訣：'));
+    ruleBox.appendChild(el('div', '', '• 3 個超凡四星 ＝ 1 個超凡五星（不限原色與詞條，低階四星全數留存升星）。'));
+    ruleBox.appendChild(el('div', '', '• 3 個超凡五星 ＝ 二次洗煉五星（重置形狀與 3 條詞條；前期先湊滿整盤五星，後期再洗畢業詞條）。'));
+    ruleBox.appendChild(el('div', 'color:#fde68a;margin-top:3px;', '💡 排盤口訣：先將 L/T/Z 異形 3 格貼緊四個角落，再用直條 I 型填補中間縫隙；「塞滿最高星級數量」優先於單顆極品詞條！'));
+    wrap.appendChild(ruleBox);
+
+    wrap.appendChild(el('div', 'font-weight:bold;color:#fbbf24;font-size:0.92rem;margin-bottom:8px;', '🎯 全 28 位黃卡英雄專屬畢業詞條（點選角色可單獨篩選）：'));
+
+    var tagBar = el('div', 'display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px;');
+    var listWrap = el('div', 'display:flex;flex-direction:column;gap:8px;');
+    wrap.appendChild(tagBar);
+    wrap.appendChild(listWrap);
+
+    var curFilter = 'ALL';
+    function renderList() {
+      tagBar.textContent = '';
+      var allBtn = el('button', 'padding:3px 9px;border-radius:6px;border:1px solid #38bdf8;font-size:0.78rem;font-weight:bold;cursor:pointer;background:' + (curFilter === 'ALL' ? '#0284c7' : '#1e293b') + ';color:#fff;', '全部顯示 (' + HERO_SUPPLY_DATA.length + ')');
+      allBtn.type = 'button';
+      allBtn.onclick = function() { curFilter = 'ALL'; renderList(); };
+      tagBar.appendChild(allBtn);
+
+      HERO_SUPPLY_DATA.forEach(function(item) {
+        var isOn = (curFilter === item.name);
+        var btn = el('button', 'padding:3px 8px;border-radius:6px;border:1px solid #475569;font-size:0.78rem;cursor:pointer;background:' + (isOn ? '#d97706' : '#0f172a') + ';color:' + (isOn ? '#fff' : '#cbd5e1') + ';', item.name);
+        btn.type = 'button';
+        btn.onclick = function() { curFilter = item.name; renderList(); };
+        tagBar.appendChild(btn);
+      });
+
+      listWrap.textContent = '';
+      HERO_SUPPLY_DATA.forEach(function(item) {
+        if (curFilter !== 'ALL' && curFilter !== item.name) return;
+        var row = el('div', 'padding:9px 11px;border-radius:9px;background:#1e293b;border:1px solid #334155;font-size:0.83rem;line-height:1.55;');
+        var top = el('div', 'display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;');
+        top.appendChild(el('b', 'color:#38bdf8;font-size:0.9rem;', item.name));
+        top.appendChild(el('span', 'padding:1px 7px;border-radius:5px;background:#0f172a;color:#fbbf24;font-size:0.75rem;border:1px solid #475569;', item.role));
+        row.appendChild(top);
+        row.appendChild(el('div', 'color:#f8fafc;', '★ T0 必留畢業：' + item.t0));
+        row.appendChild(el('div', 'color:#cbd5e1;', '☆ T1 次選過渡：' + item.t1));
+        row.appendChild(el('div', 'margin-top:3px;color:#94a3b8;font-size:0.78rem;', '💡 ' + item.note));
+        listWrap.appendChild(row);
+      });
+    }
+
+    renderList();
+    toggleBtn.onclick = function() {
+      var hide = (wrap.style.display === 'none');
+      wrap.style.display = hide ? 'block' : 'none';
+      toggleBtn.textContent = hide ? '收合內容 ▲' : '展開內容 ▼';
+    };
+
+    anchorSec.parentElement.insertBefore(sec, anchorSec);
+  }
+
+  mountGuide();
+  setTimeout(mountGuide, 300);
+  document.addEventListener('click', function() { setTimeout(mountGuide, 80); });
 })();
 </script>
 
