@@ -3183,11 +3183,81 @@ function zjRender() {
   else start();
 })();
 </script>
+<script>
+(function() {
+  var STAT_DATA = {
+    '壓制': { short: '輸出首選｜堆至2000', full: '👑 畢業必留｜對壓制低於己方者增傷（堆至約 2000 效益最高）｜最優：全輸出（蘭博/老喬/雷教授）' },
+    '威懾': { short: '主坦核心減傷', full: '👑 畢業必留｜降低威懾低於己方者的傷害（前排核心減傷）｜最優：主坦（大熊/機械戰警）' },
+    '競技增傷': { short: 'PVP增傷｜輸出核心', full: '👑 畢業必留｜PVP 直接提升最終傷害｜最優：物/法輸出｜次優：秦璃' },
+    '競技減傷': { short: 'PVP減傷｜坦輔核心', full: '👑 畢業必留｜PVP 直接降低所受最終傷害｜最優：坦克、治療/控制輔助' },
+    '攻擊': { short: '物理輸出/加奶量', full: '👑 畢業必留｜提升基礎攻擊力｜最優：物理輸出（壓制達標後）｜次優：治療輔助（加奶量）' },
+    '技能強度': { short: '法系輸出首選', full: '👑 畢業必留｜提升技能倍率傷害｜最優：法系輸出（雷教授/老喬/秦璃）' },
+    '生命': { short: '坦輔撐血線必備', full: '👑 畢業必留｜提升最大生命值（獨立乘算）｜最優：輔助｜次優：前排坦克' },
+    '護甲增強': { short: '物防達2500即可', full: '👑 畢業必留｜按比例提升物防（面板達約 2500 即可）｜次優：坦克、控制輔助' },
+    '抗性增強': { short: '法抗達2500即可', full: '👑 畢業必留｜按比例提升法抗（面板達約 2500 即可）｜次優：坦克、控制輔助' },
+    '抗性穿透': { short: '秦璃例外必留', full: '⭐ 特化必留｜無視敵方法抗（一般角狗糧，但【秦璃】為最優核心詞條）' },
+    '高傷防禦': { short: '軟皮輔留1~2件', full: '⭐ 軟皮選留｜單次受巨額傷害時減傷｜次優：蜜雪兒、瑟琳娜（留 1～2 件防刺客秒殺）' },
+    '護甲穿透': { short: '過渡｜物攻暫用', full: '🔸 過渡詞條｜無視固定物甲（易被高雙防稀釋，物理輸出缺詞條時暫用）' },
+    '攻擊破除': { short: '過渡狗糧', full: '🔸 過渡狗糧｜僅降低敵方物理攻擊傷害，泛用性遠不如競技減傷' },
+    '技強破除': { short: '過渡狗糧', full: '🔸 過渡狗糧｜僅降低敵方技能強度傷害，泛用性遠不如競技減傷' },
+    '攻擊速度': { short: '過渡｜輔助回怒', full: '🔸 過渡詞條｜提升普攻頻率（後期易受控場限制，僅供輔助加速普攻回怒過渡）' },
+    '固傷增加': { short: '狗糧詞條', full: '🗑️ 狗糧詞條｜額外附加固定數值傷害，後期血量數千萬時佔比極低' },
+    '固傷減少': { short: '狗糧詞條', full: '🗑️ 狗糧詞條｜每次受擊減少固定數值傷害，後期減傷幅度微乎其微' },
+    '低傷增強': { short: '過渡｜殘血收割', full: '🔸 過渡詞條｜對殘血目標增傷（收割條件受限，輸出過渡暫用，次於競技增傷）' }
+  };
 
+  function enhanceAllStatSelects() {
+    var selects = document.querySelectorAll('select');
+    for (var i = 0; i < selects.length; i++) {
+      var sel = selects[i];
+      if (sel.dataset.statEnhanced) continue;
 
+      var matchedCount = 0;
+      for (var j = 0; j < sel.options.length; j++) {
+        var opt = sel.options[j];
+        var rawTxt = opt.text;
+        for (var key in STAT_DATA) {
+          if (rawTxt.indexOf(key) !== -1) {
+            matchedCount++;
+            if (rawTxt.indexOf('（') === -1) {
+              opt.text = rawTxt + '（' + STAT_DATA[key].short + '）';
+            }
+            break;
+          }
+        }
+      }
+      if (matchedCount === 0) continue;
 
+      sel.dataset.statEnhanced = '1';
+      var hintDiv = document.createElement('div');
+      hintDiv.style.cssText = 'display:none; width:100%; box-sizing:border-box; margin-top:6px; padding:6px 10px; border-radius:6px; background:#0b1120; border:1px solid #f59e0b; font-size:0.78rem; color:#fde68a; line-height:1.5;';
+      sel.insertAdjacentElement('afterend', hintDiv);
 
+      var updateHint = function(s, h) {
+        var txt = s.options[s.selectedIndex] ? s.options[s.selectedIndex].text : '';
+        var fullInfo = '';
+        for (var key in STAT_DATA) {
+          if (txt.indexOf(key) !== -1) { fullInfo = STAT_DATA[key].full; break; }
+        }
+        if (fullInfo) {
+          h.textContent = fullInfo;
+          h.style.display = 'block';
+        } else {
+          h.style.display = 'none';
+        }
+      };
 
+      sel.addEventListener('change', (function(s, h) {
+        return function() { updateHint(s, h); };
+      })(sel, hintDiv));
+      updateHint(sel, hintDiv);
+    }
+  }
+
+  setInterval(enhanceAllStatSelects, 600);
+  enhanceAllStatSelects();
+})();
+</script>
 
 </body>
 </html>
