@@ -3319,6 +3319,395 @@ function zjRender() {
   document.addEventListener('click', function() { setTimeout(mountGuide, 80); });
 })();
 </script>
+<!-- === 自動化自訂首頁顯示外掛 START === -->
+<style>
+  #custom-home-btn {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    z-index: 9998;
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    color: #fff;
+    border: none;
+    border-radius: 50px;
+    padding: 10px 16px;
+    font-size: 14px;
+    font-weight: bold;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  #custom-home-btn:active { transform: scale(0.96); }
+  #custom-home-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(0, 0, 0, 0.65);
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  #custom-home-modal.open { display: flex; }
+  .custom-home-box {
+    background: #1e293b;
+    color: #f8fafc;
+    width: 100%;
+    max-width: 400px;
+    max-height: 80vh;
+    border-radius: 16px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+  }
+  .custom-home-title {
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .custom-home-list {
+    overflow-y: auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-right: 4px;
+  }
+  .custom-home-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255, 255, 255, 0.06);
+    padding: 10px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 15px;
+  }
+  .custom-home-item input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: #38bdf8;
+    cursor: pointer;
+  }
+  .custom-home-actions {
+    margin-top: 16px;
+    display: flex;
+    gap: 10px;
+  }
+  .custom-home-actions button {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    border-radius: 10px;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .btn-reset-all { background: #334155; color: #e2e8f0; }
+  .btn-close-modal { background: #0284c7; color: #fff; }
+</style>
+
+<button id="custom-home-btn" type="button">⚙️ 自訂首頁</button>
+
+<div id="custom-home-modal">
+  <div class="custom-home-box">
+    <div class="custom-home-title">
+      <span id="ch-modal-heading">⚙️ 選擇首頁顯示功能</span>
+      <span id="ch-close-x" style="cursor:pointer;font-size:20px;">✕</span>
+    </div>
+    <div class="custom-home-list" id="custom-home-list"></div>
+    <div class="custom-home-actions">
+      <button type="button" class="btn-reset-all" id="ch-show-all">全部顯示</button>
+      <button type="button" class="btn-close-modal" id="ch-done">完成</button>
+    </div>
+  </div>
+</div>
+
+<!-- === 自動化自訂首頁顯示外掛 START (防重繪覆蓋終極版) === -->
+<style>
+  #custom-home-btn {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    z-index: 2147483646;
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    color: #fff;
+    border: none;
+    border-radius: 50px;
+    padding: 10px 16px;
+    font-size: 14px;
+    font-weight: bold;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  #custom-home-btn:active { transform: scale(0.96); }
+  #custom-home-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    background: rgba(0, 0, 0, 0.72);
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  #custom-home-modal.open { display: flex !important; }
+  .custom-home-box {
+    background: #1e293b;
+    color: #f8fafc;
+    width: 100%;
+    max-width: 400px;
+    max-height: 80vh;
+    border-radius: 16px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+  .custom-home-title {
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .custom-home-list {
+    overflow-y: auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-right: 4px;
+  }
+  .custom-home-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255, 255, 255, 0.08);
+    padding: 10px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 15px;
+  }
+  .custom-home-item input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: #38bdf8;
+    cursor: pointer;
+  }
+  .custom-home-actions {
+    margin-top: 16px;
+    display: flex;
+    gap: 10px;
+  }
+  .custom-home-actions button {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    border-radius: 10px;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .btn-reset-all { background: #334155; color: #e2e8f0; }
+  .btn-close-modal { background: #0284c7; color: #fff; }
+  
+  /* 使用自訂 data 屬性強制隱藏，不怕原本網頁重置 class */
+  [data-ch-hide="1"] {
+    display: none !important;
+    visibility: hidden !important;
+    height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+</style>
+
+<script>
+(function() {
+  const STORAGE_KEY = 'carzy_custom_modules_v5';
+  let modules = [];
+  let savedPrefs = {};
+
+  try {
+    savedPrefs = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+  } catch (e) { savedPrefs = {}; }
+
+  const btn = document.createElement('button');
+  btn.id = 'custom-home-btn';
+  btn.type = 'button';
+  btn.textContent = '⚙️ 自訂首頁';
+
+  const modal = document.createElement('div');
+  modal.id = 'custom-home-modal';
+  modal.innerHTML = `
+    <div class="custom-home-box">
+      <div class="custom-home-title">
+        <span>⚙️ 選擇首頁顯示功能</span>
+        <span id="ch-close-x" style="cursor:pointer;font-size:20px;padding:4px 8px;">✕</span>
+      </div>
+      <div class="custom-home-list" id="custom-home-list"></div>
+      <div class="custom-home-actions">
+        <button type="button" class="btn-reset-all" id="ch-show-all">全部顯示</button>
+        <button type="button" class="btn-close-modal" id="ch-done">完成</button>
+      </div>
+    </div>
+  `;
+
+  function stopAll(e) {
+    e.stopPropagation();
+    e.stopImmediatePropagation();
+  }
+
+  function extractTitle(card, titleEl, fallback) {
+    // 優先抓第一個文字節點或標題元素，避免抓到整張卡片的內文
+    let target = (titleEl !== card) ? titleEl : (card.querySelector('span, div, p, b, strong') || card);
+    let raw = (target.textContent || '')
+      .split('\n')
+      .map(s => s.replace(/[▲▼✕×]/g, '').trim())
+      .filter(s => s.length > 1)[0] || fallback;
+
+    // 過濾掉「展開軍師」、「展開內容」等按鈕文字，並在第一個括號「（」或「(」處截斷
+    raw = raw.split(/展開軍師|展開內容|（|\(/)[0].trim();
+
+    // 強制限制最多 22 個字，超過自動省略
+    if (raw.length > 22) {
+      raw = raw.slice(0, 22) + '...';
+    }
+    return raw || fallback;
+  }
+
+  function scanModules() {
+    const allBtns = Array.from(document.querySelectorAll('button')).filter(b => b.textContent.trim() === '▲');
+    const foundCards = [];
+
+    if (allBtns.length > 0) {
+      allBtns.forEach((upBtn, idx) => {
+        let card = upBtn.parentElement;
+        while (card && card.parentElement && card.parentElement !== document.body) {
+          if (Array.from(card.parentElement.querySelectorAll('button')).filter(b => b.textContent.trim() === '▲').length > 1) {
+            break;
+          }
+          card = card.parentElement;
+        }
+        if (card && !foundCards.some(item => item.el === card)) {
+          const titleEl = card.querySelector('h1, h2, h3, h4, .card-title, [class*="title"]') || card;
+          const cleanTitle = extractTitle(card, titleEl, `功能區塊 ${idx + 1}`);
+          // 改用標題文字的穩定雜湊或固定索引當作 ID，避免網頁重排順序後 ID 亂掉
+          const id = card.id || `mod_title_${cleanTitle.slice(0, 12)}`;
+          foundCards.push({ id, el: card, titleEl, defaultTitle: cleanTitle });
+        }
+      });
+    }
+    modules = foundCards;
+  }
+
+  function applyVisibility() {
+    if (modules.length === 0) scanModules();
+    modules.forEach(m => {
+      const isVisible = savedPrefs[m.id] !== false;
+      if (isVisible) {
+        if (m.el.getAttribute('data-ch-hide') === '1') {
+          m.el.removeAttribute('data-ch-hide');
+        }
+      } else {
+        if (m.el.getAttribute('data-ch-hide') !== '1') {
+          m.el.setAttribute('data-ch-hide', '1');
+        }
+      }
+    });
+  }
+
+  function renderChecklist() {
+    scanModules();
+    const listEl = modal.querySelector('#custom-home-list');
+    listEl.innerHTML = '';
+    modules.forEach(m => {
+      const currentTitle = extractTitle(m.el, m.titleEl, m.defaultTitle);
+      const label = document.createElement('label');
+      label.className = 'custom-home-item';
+
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = savedPrefs[m.id] !== false;
+      cb.addEventListener('change', () => {
+        savedPrefs[m.id] = cb.checked;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(savedPrefs));
+        applyVisibility();
+      });
+
+      const span = document.createElement('span');
+      span.textContent = currentTitle;
+
+      label.appendChild(cb);
+      label.appendChild(span);
+      listEl.appendChild(label);
+    });
+  }
+
+  function init() {
+    document.documentElement.appendChild(btn);
+    document.documentElement.appendChild(modal);
+
+    scanModules();
+    applyVisibility();
+
+    // 每 250ms 持續守護顯示狀態，防止原本網頁的腳本重繪把設定洗掉
+    setInterval(applyVisibility, 250);
+
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      stopAll(e);
+      renderChecklist();
+      modal.classList.add('open');
+    }, true);
+
+    const closeModal = (e) => {
+      if (e) {
+        e.preventDefault();
+        stopAll(e);
+      }
+      modal.classList.remove('open');
+    };
+
+    modal.querySelector('#ch-close-x').addEventListener('click', closeModal);
+    modal.querySelector('#ch-done').addEventListener('click', closeModal);
+
+    modal.addEventListener('click', (e) => {
+      stopAll(e);
+      if (e.target === modal) closeModal();
+    });
+
+    modal.querySelector('#ch-show-all').addEventListener('click', (e) => {
+      e.preventDefault();
+      stopAll(e);
+      savedPrefs = {};
+      localStorage.removeItem(STORAGE_KEY);
+      applyVisibility();
+      renderChecklist();
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    setTimeout(init, 300);
+  }
+})();
+</script>
+<!-- === 自動化自訂首頁顯示外掛 END === -->
 
 </body>
 </html>
