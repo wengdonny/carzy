@@ -521,7 +521,7 @@ calcSilicon();
 
     <!-- ⚡ 家園體力回滿倒數器（4分/1點，上限200） -->
     <!-- 2. ⛏ 挖礦次數與最後衝刺計算機（單次 15 分鐘 / 賽季卡 +25 / 最多 3 隊） -->
-    <section style="border-color: rgba(251, 191, 36, 0.5);">
+      <section id="mineCalcSection" style="border-color: rgba(251, 191, 36, 0.5);">
       <h2 style="color: #fbbf24;">
         <span class="lang-zh">⛏ 挖礦次數與最後衝刺計算機（單次 15 分鐘・最多 3 隊）</span>
         <span class="lang-ja" style="display:none;">⛏ 採掘回数＆最終スパート計算機（1回15分・最大3部隊）</span>
@@ -2990,11 +2990,12 @@ function zjRender() {
     return DEFAULT_HIDDEN_KEYWORDS.some(function(kw) { return text.indexOf(kw) !== -1; });
   }
 
-  function isCardHidden(key, fullText) {
-    if (pref[key] === 'show') return false;
-    if (pref[key] === 'hide') return true;
-    return isDefaultHidden(fullText);
-  }
+function isCardHidden(key, fullText) {
+  return false;
+  if (pref[key] === 'show') return false;
+  if (pref[key] === 'hide') return true;
+  return isDefaultHidden(fullText);
+}
 
   var cards = [];
   var wrap = null;
@@ -3223,13 +3224,14 @@ function zjRender() {
     return n;
   }
 
-  function mountGuide() {
-    // 1. 隱藏第一頁原本的舊版「補給系統合成規則」卡片
-    document.querySelectorAll('section').forEach(function(s) {
-      if (s.id !== 'fullSupplyHeroGuideSec' && s.textContent.indexOf('補給系統合成規則') !== -1 && s.textContent.indexOf('待選清單') === -1) {
-        s.style.display = 'none';
-      }
-    });
+function mountGuide() {
+  // 1. 隱藏第一頁原本的舊版「補給系統合成規則」卡片
+  document.querySelectorAll('section').forEach(function(s) {
+    if (s.id !== 'fullSupplyHeroGuideSec' && s.textContent.indexOf('補給系統合成規則') !== -1 && s.textContent.indexOf('待選清單') === -1) {
+      // s.style.display = 'none';
+    }
+  });
+
 
     if (document.getElementById('fullSupplyHeroGuideSec')) return;
 
@@ -3535,9 +3537,113 @@ function zjRender() {
   }
 </style>
 
+<<!-- === 自動化自訂首頁顯示外掛 START (防舊紀錄衝突最終版) === -->
+<style>
+  #custom-home-btn {
+    position: fixed !important;
+    bottom: 18px !important;
+    right: 18px !important;
+    z-index: 2147483646 !important;
+    background: linear-gradient(135deg, #0ea5e9, #2563eb) !important;
+    color: #fff !important;
+    border: none !important;
+    border-radius: 50px !important;
+    padding: 10px 16px !important;
+    font-size: 14px !important;
+    font-weight: bold !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45) !important;
+    cursor: pointer !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+  }
+  #custom-home-btn:active { transform: scale(0.96) !important; }
+  #custom-home-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    background: rgba(0, 0, 0, 0.72);
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  #custom-home-modal.open { display: flex !important; }
+  .custom-home-box {
+    background: #1e293b;
+    color: #f8fafc;
+    width: 100%;
+    max-width: 400px;
+    max-height: 80vh;
+    border-radius: 16px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+  .custom-home-title {
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .custom-home-list {
+    overflow-y: auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-right: 4px;
+  }
+  .custom-home-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255, 255, 255, 0.08);
+    padding: 10px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 15px;
+  }
+  .custom-home-item input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: #38bdf8;
+    cursor: pointer;
+  }
+  .custom-home-actions {
+    margin-top: 16px;
+    display: flex;
+    gap: 10px;
+  }
+  .custom-home-actions button {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    border-radius: 10px;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .btn-reset-all { background: #334155; color: #e2e8f0; }
+  .btn-close-modal { background: #0284c7; color: #fff; }
+
+  [data-ch-hide="1"] {
+    display: none !important;
+    visibility: hidden !important;
+    height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+</style>
+
 <script>
 (function() {
-  const STORAGE_KEY = 'carzy_custom_modules_v5';
+  const STORAGE_KEY = 'carzy_custom_modules_v6';
   let modules = [];
   let savedPrefs = {};
 
@@ -3572,17 +3678,13 @@ function zjRender() {
   }
 
   function extractTitle(card, titleEl, fallback) {
-    // 優先抓第一個文字節點或標題元素，避免抓到整張卡片的內文
     let target = (titleEl !== card) ? titleEl : (card.querySelector('span, div, p, b, strong') || card);
     let raw = (target.textContent || '')
       .split('\n')
       .map(s => s.replace(/[▲▼✕×]/g, '').trim())
       .filter(s => s.length > 1)[0] || fallback;
 
-    // 過濾掉「展開軍師」、「展開內容」等按鈕文字，並在第一個括號「（」或「(」處截斷
     raw = raw.split(/展開軍師|展開內容|（|\(/)[0].trim();
-
-    // 強制限制最多 22 個字，超過自動省略
     if (raw.length > 22) {
       raw = raw.slice(0, 22) + '...';
     }
@@ -3605,7 +3707,6 @@ function zjRender() {
         if (card && !foundCards.some(item => item.el === card)) {
           const titleEl = card.querySelector('h1, h2, h3, h4, .card-title, [class*="title"]') || card;
           const cleanTitle = extractTitle(card, titleEl, `功能區塊 ${idx + 1}`);
-          // 改用標題文字的穩定雜湊或固定索引當作 ID，避免網頁重排順序後 ID 亂掉
           const id = card.id || `mod_title_${cleanTitle.slice(0, 12)}`;
           foundCards.push({ id, el: card, titleEl, defaultTitle: cleanTitle });
         }
@@ -3616,11 +3717,19 @@ function zjRender() {
 
   function applyVisibility() {
     if (modules.length === 0) scanModules();
+    // 確保右下角按鈕永遠存在於畫面上
+    if (!document.getElementById('custom-home-btn')) {
+      document.documentElement.appendChild(btn);
+    }
     modules.forEach(m => {
       const isVisible = savedPrefs[m.id] !== false;
       if (isVisible) {
         if (m.el.getAttribute('data-ch-hide') === '1') {
           m.el.removeAttribute('data-ch-hide');
+        }
+        // 如果使用者在自訂首頁裡明確打勾顯示，連同原本網頁的 style.display="none" 一併解除
+        if (savedPrefs[m.id] === true && m.el.style.display === 'none') {
+          m.el.style.display = '';
         }
       } else {
         if (m.el.getAttribute('data-ch-hide') !== '1') {
@@ -3641,7 +3750,8 @@ function zjRender() {
 
       const cb = document.createElement('input');
       cb.type = 'checkbox';
-      cb.checked = savedPrefs[m.id] !== false;
+      // 同時參考外掛記憶與卡片當前是否被原本網頁隱藏
+      cb.checked = savedPrefs[m.id] !== false && m.el.style.display !== 'none';
       cb.addEventListener('change', () => {
         savedPrefs[m.id] = cb.checked;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(savedPrefs));
@@ -3663,8 +3773,6 @@ function zjRender() {
 
     scanModules();
     applyVisibility();
-
-    // 每 250ms 持續守護顯示狀態，防止原本網頁的腳本重繪把設定洗掉
     setInterval(applyVisibility, 250);
 
     btn.addEventListener('click', (e) => {
@@ -3694,7 +3802,11 @@ function zjRender() {
       e.preventDefault();
       stopAll(e);
       savedPrefs = {};
-      localStorage.removeItem(STORAGE_KEY);
+      modules.forEach(m => {
+        savedPrefs[m.id] = true;
+        m.el.style.display = '';
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(savedPrefs));
       applyVisibility();
       renderChecklist();
     });
@@ -3708,6 +3820,13 @@ function zjRender() {
 })();
 </script>
 <!-- === 自動化自訂首頁顯示外掛 END === -->
+<style>
+#mineCalcSection:not([data-ch-hide="1"]) {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+</style>
 
 </body>
 </html>
