@@ -3737,6 +3737,36 @@ function mountGuide() {
         }
       }
     });
+document.querySelectorAll('section button, div button').forEach(function(b) {
+  if (!b.closest('#custom-home-modal') && (b.textContent.trim() === '✕' || b.textContent.trim() === '×')) {
+    b.style.display = 'none';
+  }
+});
+    // 精準偵測右上角「日本語」按鈕是否為亮起選中狀態
+    const langBtns = Array.from(document.querySelectorAll('button')).filter(b => {
+      const t = b.textContent.trim();
+      return t === '繁體中文' || t === '日本語';
+    });
+    const jaBtn = langBtns.find(b => b.textContent.trim() === '日本語');
+    const zhBtn = langBtns.find(b => b.textContent.trim() === '繁體中文');
+    const isJa = !!(jaBtn && zhBtn && getComputedStyle(jaBtn).backgroundColor !== getComputedStyle(zhBtn).backgroundColor && (jaBtn.classList.contains('active') || (getComputedStyle(jaBtn).backgroundColor !== 'rgba(0, 0, 0, 0)' && getComputedStyle(zhBtn).backgroundColor === 'rgba(0, 0, 0, 0)')));
+
+    if (btn) {
+      btn.textContent = isJa ? '⚙️ ホーム表示設定' : '⚙️ 自訂首頁';
+    }
+    const titleSpan = modal && modal.querySelector('.custom-home-title span:first-child');
+    if (titleSpan) {
+      titleSpan.textContent = isJa ? '⚙️ トップ表示項目の選択' : '⚙️ 選擇首頁顯示功能';
+    }
+    const showAllBtn = modal && modal.querySelector('#ch-show-all');
+    if (showAllBtn) {
+      showAllBtn.textContent = isJa ? 'すべて表示' : '全部顯示';
+    }
+    const doneBtn = modal && modal.querySelector('#ch-done');
+    if (doneBtn) {
+      doneBtn.textContent = isJa ? '完了' : '完成';
+    }
+
   }
 
   function renderChecklist() {
@@ -3825,6 +3855,14 @@ function mountGuide() {
   display: block !important;
   visibility: visible !important;
   opacity: 1 !important;
+}
+</style>
+<style>
+/* 隱藏每張卡片右上角多餘的舊版 ✕ 按鈕，僅保留 ▲ ▼ 排序 */
+.blk-sort-ctrl + button,
+section h2 button:last-child:not(:nth-child(1)):not(:nth-child(2)),
+section h3 button:last-child:not(:nth-child(1)):not(:nth-child(2)) {
+  display: none !important;
 }
 </style>
 
