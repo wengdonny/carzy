@@ -3562,6 +3562,123 @@ section h3 button:last-child:not(:nth-child(1)):not(:nth-child(2)) {
   display: none !important;
 }
 </style>
+<script>
+(function simplifySiliconCalcV2() {
+  // 產生單一種類矽晶在遊戲按鈕規則下「所有實際按得出來的合法數量與按法」
+  function getValidSteps(stock) {
+    var list = [{ used: 0, clicks: [] }];
+    var cur = stock, used = 0, c500 = 0, c100 = 0, c10 = 0, c1 = 0;
+    while (cur > 0) {
+      var step = (cur >= 500) ? 500 : (cur >= 100) ? 100 : (cur >= 10) ? 10 : 1;
+      cur -= step;
+      used += step;
+      if (step === 500) c500++;
+      else if (step === 100) c100++;
+      else if (step === 10) c10++;
+      else c1++;
+
+      var txt = [];
+      if (c500) txt.push('【加工500】按 ' + c500 + ' 下');
+      if (c100) txt.push('【加工100】按 ' + c100 + ' 下');
+      if (c10) txt.push('【加工10】按 ' + c10 + ' 下');
+      if (c1) txt.push('【加工1】按 ' + c1 + ' 下');
+      list.push({ used: used, clicks: txt.join(' ＋ ') });
+    }
+    return list;
+  }
+
+  function rewriteResult() {
+    var sec = null;
+    document.querySelectorAll('section').forEach(function(s) {
+      if (!sec && s.textContent.indexOf('矽晶達標活動') !== -1) sec = s;
+    });
+    if (!sec) return;
+
+    var inputs = sec.querySelectorAll('input');
+    if (inputs.length < 6) return;
+
+    var target = parseInt(inputs[0].value || '6000', 10);
+    var cur = parseInt(inputs[1].value || '0', 10);
+    var c1 = parseInt(inputs[2].value || '0', 10);
+    var c10 = parseInt(inputs[3].value || '0', 10);
+    var c20 = parseInt(inputs[4].value || '0', 10);
+    var c50 = parseInt(inputs[5].value || '0', 10);
+
+    var outBox = sec.lastElementChild;
+    if (!outBox || outBox.tagName === 'INPUT') return;
+
+    var need = Math.max(0, target - cur);
+    var totalHave = c1 * 1 + c10 * 10 + c20 * 20 + c50 * 50;
+
+    if (need === 0) {
+      outBox.innerHTML = '<div style="color:#34d399;font-weight:bold;font-size:0.95rem;">🎉 已經達標了！完全不用再開矽晶！</div>';
+      return;
+    }
+    if (totalHave < need) {
+      outBox.innerHTML = '<div style="color:#f87171;font-weight:bold;font-size:0.92rem;">❌ 全部開完只有 ' + totalHave + ' 分，還差 ' + (need - totalHave) + ' 分（建議先存著等下次活動！）</div>';
+      return;
+    }
+
+    // 窮舉所有實際按得出來的合法組合，尋找「剛好達標（或溢出最少）且優先消耗低階矽晶」的最佳解
+    var opt1 = getValidSteps(c1);
+    var opt10 = getValidSteps(c10);
+    var opt20 = getValidSteps(c20);
+    var opt50 = getValidSteps(c50);
+
+    var best = null;
+    for (var i1 = opt1.length - 1; i1 >= 0; i1--) {
+      var pts1 = opt1[i1].used * 1;
+      if (pts1 > need + 500) continue;
+      for (var i10 = opt10.length - 1; i10 >= 0; i10--) {
+        var pts10 = pts1 + opt10[i10].used * 10;
+        if (pts10 > need + 500) continue;
+        for (var i20 = opt20.length - 1; i20 >= 0; i20--) {
+          var pts20 = pts10 + opt20[i20].used * 20;
+          if (pts20 > need + 500) continue;
+          for (var i50 = opt50.length - 1; i50 >= 0; i50--) {
+            var totalPts = pts20 + opt50[i50].used * 50;
+            if (totalPts < need) continue;
+            var over = totalPts - need;
+            // 評分標準：溢出越少越好（權重最高），同溢出下優先用掉低階矽晶（保留高階）
+            var score = -over * 100000 + opt1[i1].used * 2 + opt10[i10].used * 5;
+            if (!best || score > best.score) {
+              best = {
+                score: score, over: over, totalPts: totalPts,
+                s1: opt1[i1], s10: opt10[i10], s20: opt20[i20], s50: opt50[i50]
+              };
+            }
+            if (over === 0) break; // 已找到零溢出最佳解
+          }
+          if (best && best.over === 0) break;
+        }
+        if (best && best.over === 0) break;
+      }
+      if (best && best.over === 0) break;
+    }
+
+    if (!best) return;
+
+    var lines = [];
+    if (best.s50.used > 0) lines.push('🟣 <b>優質矽晶</b>（用 ' + best.s50.used + ' 個）：' + best.s50.clicks + '（得 ' + (best.s50.used * 50) + ' 分）');
+    if (best.s20.used > 0) lines.push('🟠 <b>高級矽晶</b>（用 ' + best.s20.used + ' 個）：' + best.s20.clicks + '（得 ' + (best.s20.used * 20) + ' 分）');
+    if (best.s10.used > 0) lines.push('🔵 <b>中級矽晶</b>（用 ' + best.s10.used + ' 個）：' + best.s10.clicks + '（得 ' + (best.s10.used * 10) + ' 分）');
+    if (best.s1.used > 0)  lines.push('⚪ <b>初級矽晶</b>（用 ' + best.s1.used + ' 個）：' + best.s1.clicks + '（得 ' + (best.s1.used * 1) + ' 分）');
+
+    var overNote = (best.over === 0)
+      ? '<span style="color:#34d399;">（剛好 ' + target + ' 分，零浪費！）</span>'
+      : '<span style="color:#fbbf24;">（共 ' + (cur + best.totalPts) + ' 分，受按鈕限制溢出 ' + best.over + ' 分）</span>';
+
+    outBox.innerHTML =
+      '<div style="color:#34d399;font-weight:bold;font-size:0.95rem;margin-bottom:6px;">✅ 照下面按鈕按，直接達標 ' + overNote + '：</div>' +
+      '<div style="line-height:1.85;font-size:0.88rem;color:#f8fafc;">' + lines.join('<br>') + '</div>';
+  }
+
+  setTimeout(rewriteResult, 200);
+  document.addEventListener('input', function() { setTimeout(rewriteResult, 50); });
+  document.addEventListener('click', function() { setTimeout(rewriteResult, 50); });
+})();
+</script>
+
 
 </body>
 </html>
