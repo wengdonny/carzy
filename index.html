@@ -394,7 +394,8 @@ window.addEventListener('load', () => {
   <h2 style="color: #38bdf8; margin-bottom: 6px;">💎 矽晶達標活動・精準防浪費計算機</h2>
   <div style="font-size: 0.8rem; color: #94a3b8; margin-bottom: 10px; line-height: 1.5;">
     • 積分：初級 <b>1分</b>｜中級 <b>10分</b>｜高級 <b>20分</b>｜優質 <b>50分</b>｜<span style="color:#fbbf24;">特級 0分（不含積分，平時可直接開）</span><br/>
-    • 批量扣減：庫存 ≥500 一次扣500｜≥100 扣100｜≥10 扣10｜＜10 扣1
+・批量扣減：庫存 ≥500 一次扣500｜≥100 一次扣100｜≥10 一次扣10｜＜10 一次全扣
+
   </div>
 
   <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin-bottom: 10px;">
@@ -462,13 +463,14 @@ function calcSilicon() {
       var steps = new Array(0);
       var left = stock, used = 0;
       while (left > 0) {
-        var step = left >= 500 ? 500 : (left >= 100 ? 100 : (left >= 10 ? 10 : 1));
+        var step = left >= 500 ? 500 : (left >= 100 ? 100 : (left >= 10 ? 10 : left));
         left -= step;
         used += step;
         steps.push(used);
       }
       return steps;
     }
+
 
     var s4 = getValidSteps(c4), s3 = getValidSteps(c3), s2 = getValidSteps(c2), s1 = getValidSteps(c1);
     var best = null;
@@ -3567,21 +3569,21 @@ section h3 button:last-child:not(:nth-child(1)):not(:nth-child(2)) {
   // 產生單一種類矽晶在遊戲按鈕規則下「所有實際按得出來的合法數量與按法」
   function getValidSteps(stock) {
     var list = [{ used: 0, clicks: [] }];
-    var cur = stock, used = 0, c500 = 0, c100 = 0, c10 = 0, c1 = 0;
+    var cur = stock, used = 0, c500 = 0, c100 = 0, c10 = 0, cLast = 0;
     while (cur > 0) {
-      var step = (cur >= 500) ? 500 : (cur >= 100) ? 100 : (cur >= 10) ? 10 : 1;
+      var step = (cur >= 500) ? 500 : (cur >= 100) ? 100 : (cur >= 10) ? 10 : cur;
       cur -= step;
       used += step;
       if (step === 500) c500++;
       else if (step === 100) c100++;
       else if (step === 10) c10++;
-      else c1++;
+      else cLast = step;
 
       var txt = [];
       if (c500) txt.push('【加工500】按 ' + c500 + ' 下');
       if (c100) txt.push('【加工100】按 ' + c100 + ' 下');
       if (c10) txt.push('【加工10】按 ' + c10 + ' 下');
-      if (c1) txt.push('【加工1】按 ' + c1 + ' 下');
+      if (cLast) txt.push('【加工' + cLast + '】按 1 下');
       list.push({ used: used, clicks: txt.join(' ＋ ') });
     }
     return list;
