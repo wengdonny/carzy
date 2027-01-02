@@ -389,6 +389,131 @@ window.addEventListener('load', () => {
   </div>
 </section>
 
+<!-- ⭐ 升星碎片自動計算機 -->
+<section id="star-shard-calc" style="border-color: rgba(251, 191, 36, 0.45); margin-top: 16px;">
+  <div style="font-size: 1rem; font-weight: bold; color: #fbbf24; margin-bottom: 12px;">
+    <span class="lang-zh">⭐ 升星碎片自動計算機 (下一階需求)</span>
+    <span class="lang-ja" style="display:none;">⭐ 星ランクアップ必要欠片計算機</span>
+  </div>
+
+  <div class="grid-2" style="gap: 10px;">
+    <!-- 左側：條件選擇 -->
+    <div class="stat-box" style="display: flex; flex-direction: column; gap: 10px;">
+      <div>
+        <label style="font-size: 0.8rem; color: #94a3b8; display: block; margin-bottom: 4px;">
+          <span class="lang-zh">1. 英雄品質</span>
+          <span class="lang-ja" style="display:none;">1. ヒーローレアリティ</span>
+        </label>
+        <select id="calcRarity" onchange="calcNextStarShards()" style="width: 100%; padding: 6px 8px; border-radius: 6px; background: #0f172a; color: #f8fafc; border: 1px solid #334155;">
+          <option value="UR">超凡英雄 (紅卡)</option>
+          <option value="SSR">傳說英雄 (橙卡)</option>
+          <option value="SR">史詩英雄 (紫卡)</option>
+          <option value="R">稀有英雄 (藍卡)</option>
+        </select>
+      </div>
+
+      <div>
+        <label style="font-size: 0.8rem; color: #94a3b8; display: block; margin-bottom: 4px;">
+          <span class="lang-zh">2. 目前進度 / 星級</span>
+          <span class="lang-ja" style="display:none;">2. 現在の星ランク</span>
+        </label>
+        <select id="calcCurrentStar" onchange="calcNextStarShards()" style="width: 100%; padding: 6px 8px; border-radius: 6px; background: #0f172a; color: #f8fafc; border: 1px solid #334155;">
+          <option value="0">未獲得 ➔ 激活解鎖</option>
+          <option value="1">0 星 ➔ 1 星</option>
+          <option value="2">1 星 ➔ 2 星</option>
+          <option value="3">2 星 ➔ 3 星</option>
+          <option value="4">3 星 ➔ 4 星</option>
+          <option value="5">4 星 ➔ 5 星</option>
+          <option value="6">5 星 ➔ 6 星</option>
+          <option value="7">6 星 ➔ 7 星</option>
+          <option value="8">7 星 ➔ 8 星</option>
+          <option value="9">8 星 ➔ 9 星</option>
+          <option value="10">9 星 ➔ 10 星</option>
+        </select>
+      </div>
+
+      <div>
+        <label style="font-size: 0.8rem; color: #94a3b8; display: block; margin-bottom: 4px;">
+          <span class="lang-zh">3. 背包現有碎片數量</span>
+          <span class="lang-ja" style="display:none;">3. 所持欠片数</span>
+        </label>
+        <input type="number" id="calcOwnedShards" value="0" min="0" oninput="calcNextStarShards()" placeholder="輸入現有碎片" style="width: 100%; padding: 6px 8px; border-radius: 6px; background: #0f172a; color: #f8fafc; border: 1px solid #334155; box-sizing: border-box;">
+      </div>
+    </div>
+
+    <!-- 右側：自動計算結果 -->
+    <div class="stat-box" style="display: flex; flex-direction: column; justify-content: space-between; background: rgba(15, 23, 42, 0.7);">
+      <div style="font-size: 0.85rem; color: #7dd3fc; font-weight: bold;">
+        <span class="lang-zh">📊 升星計算結果</span>
+        <span class="lang-ja" style="display:none;">📊 計算結果</span>
+      </div>
+
+      <div style="margin: 10px 0;">
+        <div style="font-size: 0.82rem; color: #94a3b8;">本階升星需求：<span id="calcTargetNeed" style="color: #f8fafc; font-weight: bold;">15</span> 碎片</div>
+        <div id="calcResultText" style="font-size: 1.4rem; font-weight: bold; color: #fbbf24; margin-top: 6px;">
+          還缺 15 碎片
+        </div>
+        <div id="calcProgressText" style="font-size: 0.8rem; color: #cbd5e1; margin-top: 4px;">
+          目前進度：0 / 15 (0%)
+        </div>
+      </div>
+
+      <div id="calcMaxNote" style="font-size: 0.76rem; color: #94a3b8; border-top: 1px solid rgba(148, 163, 184, 0.2); padding-top: 6px;">
+        距離 10 星滿星總共還缺：4370 碎片
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // 各品質升星碎片消耗表：[激活, 0->1, 1->2, 2->3, 3->4, 4->5, 5->6, 6->7, 7->8, 8->9, 9->10]
+  const SHARD_TABLE = {
+    UR:  new Array(15, 15, 55, 175, 390, 720, 360, 420, 480, 540, 600),
+    SSR: new Array(10, 10, 40, 130, 320, 600, 300, 360, 410, 450, 500),
+    SR:  new Array(8,  8,  30, 85,  180, 330, 170, 200, 230, 260, 290),
+    R:   new Array(5,  5,  15, 45,  90,  160, 80,  95,  110, 125, 140)
+  };
+
+  function calcNextStarShards() {
+    const rarity = document.getElementById('calcRarity').value;
+    const stepIndex = parseInt(document.getElementById('calcCurrentStar').value, 10);
+    const owned = Math.max(0, parseInt(document.getElementById('calcOwnedShards').value, 10) || 0);
+
+    const table = SHARD_TABLE[rarity];
+    const need = table[stepIndex];
+    const diff = need - owned;
+
+    let totalRemainingToMax = 0;
+    for (let i = stepIndex; i < table.length; i++) {
+      totalRemainingToMax += table[i];
+    }
+    const maxDiff = Math.max(0, totalRemainingToMax - owned);
+
+    document.getElementById('calcTargetNeed').innerText = need;
+    const resultEl = document.getElementById('calcResultText');
+    const progressEl = document.getElementById('calcProgressText');
+    const maxNoteEl = document.getElementById('calcMaxNote');
+
+    if (diff > 0) {
+      resultEl.style.color = '#fbbf24';
+      resultEl.innerText = `還缺 ${diff} 碎片`;
+      progressEl.innerText = `本階進度：${owned} / ${need} (${Math.floor((owned / need) * 100)}%)`;
+    } else {
+      resultEl.style.color = '#4ade80';
+      resultEl.innerText = `✅ 已足夠升階！`;
+      progressEl.innerText = `升階後還會剩餘 ${Math.abs(diff)} 碎片`;
+    }
+
+    if (maxDiff > 0) {
+      maxNoteEl.innerText = `距離 10 星滿星總共還缺：${maxDiff} 碎片`;
+    } else {
+      maxNoteEl.innerText = `🎉 現有碎片已足夠直接衝上 10 星滿星！`;
+    }
+  }
+
+  calcNextStarShards();
+</script>
+
 <!-- 💎 矽晶達標防浪費計算機 -->
 <section style="border-color: rgba(56, 189, 248, 0.55); background: rgba(15, 23, 42, 0.85);">
   <h2 style="color: #38bdf8; margin-bottom: 6px;">💎 矽晶達標活動・精準防浪費計算機</h2>
