@@ -361,33 +361,33 @@ window.addEventListener('load', () => {
       </div>
     </section>
 
-    <!-- 1. 遊戲換日 ＆ 礦區重置倒數 -->
-    <section style="border-color: rgba(56, 189, 248, 0.45);">
-      <div class="grid-2">
-        <div class="stat-box">
-          <div style="font-size:0.86rem; color:#fbbf24; font-weight:bold;">
-            <span class="lang-zh">⏰ 遊戲換日倒數（台灣 23:00 換日）</span>
-            <span class="lang-ja" style="display:none;">⏰ デイリー更新（台湾23:00 / 日本24:00）</span>
-          </div>
-          <div id="dailyResetCountdown" class="countdown-num">--:--:--</div>
-          <div style="font-size:0.78rem; color:#94a3b8;">
-            <span class="lang-zh">🎯 官網打卡為台灣 00:00 重置｜週日 22:59 跨服結算</span>
-            <span class="lang-ja" style="display:none;">🎯 公式ログインは台湾00:00リセット</span>
-          </div>
-        </div>
-        <div class="stat-box">
-          <div style="font-size:0.86rem; color:#7dd3fc; font-weight:bold;">
-            <span class="lang-zh">⛏ 礦區重置倒數（每 3 天 23:00）</span>
-            <span class="lang-ja" style="display:none;">⛏ 鉱区リセット（3日ごと 23:00）</span>
-          </div>
-          <div id="mineResetCountdown" class="countdown-num" style="color:#7dd3fc;">--天 --:--:--</div>
-          <div style="font-size:0.78rem; color:#94a3b8;">
-            <span class="lang-zh">每 3 天（72 小時）台灣 23:00 重置一次</span>
-            <span class="lang-ja" style="display:none;">3日（72時間）ごとにリセット</span>
-          </div>
-        </div>
+<!-- 1. 遊戲換日 & 礦區重置倒數 -->
+<section style="border-color: rgba(56, 189, 248, 0.45);">
+  <div class="grid-2">
+    <div class="stat-box" style="display:flex; flex-direction:column; justify-content:space-between;">
+      <div style="font-size:0.86rem; color:#fbbf24; font-weight:bold;">
+        <span class="lang-zh">⏰ 遊戲換日倒數 (台灣 23:00 換日)</span>
+        <span class="lang-ja" style="display:none;">⏰ デイリー更新 (台湾23:00 / 日本24:00)</span>
       </div>
-    </section>
+      <div id="dailyResetCountdown" class="countdown-num">--:--:--</div>
+      <div style="font-size:0.78rem; color:#94a3b8;">
+        <span class="lang-zh">🎯 官網打卡為台灣 00:00 重置 | 週日 22:59 跨服結算</span>
+        <span class="lang-ja" style="display:none;">🎯 公式ログインは台湾00:00リセット</span>
+      </div>
+    </div>
+    <div class="stat-box" style="display:flex; flex-direction:column; justify-content:space-between;">
+      <div style="font-size:0.86rem; color:#7dd3fc; font-weight:bold;">
+        <span class="lang-zh">⛏️ 礦區重置倒數 (每 3 天 23:00)</span>
+        <span class="lang-ja" style="display:none;">⛏️ 鉱区リセット (3日ごと 23:00)</span>
+      </div>
+      <div id="mineResetCountdown" class="countdown-num" style="color:#7dd3fc;">--天 --:--:--</div>
+      <div style="font-size:0.78rem; color:#94a3b8;">
+        <span class="lang-zh">每 3 天 (72 小時) 台灣 23:00 重置一次</span>
+        <span class="lang-ja" style="display:none;">3日 (72時間) ごとにリセット</span>
+      </div>
+    </div>
+  </div>
+</section>
 
 <!-- 💎 矽晶達標防浪費計算機 -->
 <section style="border-color: rgba(56, 189, 248, 0.55); background: rgba(15, 23, 42, 0.85);">
@@ -1743,7 +1743,7 @@ var _0xb3e706=_0x3370;(function(_0x4f05bd,_0x33a7dd){var _0x31c00e=_0x3370,_0x44
 
   var bar = document.createElement('div');
   bar.id = 'mineDay2AlertBar';
-  bar.style.cssText = 'margin-top:8px;padding:7px 10px;border-radius:8px;font-size:0.83rem;font-weight:bold;line-height:1.5;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;';
+bar.style.cssText = 'margin-top:8px;padding:7px 10px;border-radius:8px;font-size:0.83rem;font-weight:bold;line-height:1.5;display:flex;justify-content:flex-start;align-items:center;gap:6px;flex-wrap:wrap;';
   mineSec.appendChild(bar);
 
   function checkMineDay() {
